@@ -27,6 +27,8 @@ interface ProductGridProps {
   viewAllHref?: string;
   products?: Product[];
   showControls?: boolean;
+  /** Homepage: horizontal carousel with prev/next; card size matches grid. */
+  carousel?: boolean;
   fixedProductType?: ProductType;
   initialProductType?: "" | ProductType;
 }
@@ -34,7 +36,7 @@ interface ProductGridProps {
 function ProductSkeletonCard() {
   return (
     <div className="overflow-hidden rounded-xl bg-white shadow-[0_2px_12px_rgba(0,0,0,0.08)]">
-      <div className="aspect-[5/4] animate-pulse bg-[#efe8dc]" />
+      <div className="aspect-[5/4] animate-pulse bg-[#F0DCC4]/55" />
       <div className="space-y-3 p-4">
         <div className="flex justify-between gap-3">
           <div className="h-4 w-2/3 animate-pulse rounded bg-slate-100" />
@@ -49,12 +51,22 @@ function ProductSkeletonCard() {
   );
 }
 
-function MobileProductSlider({ products }: { products: Product[] }) {
+const PRODUCT_CAROUSEL_AUTO_MS = 4500;
+
+function ProductCarousel({
+  products,
+  mode,
+}: {
+  products: Product[];
+  /** mobile = sm:hidden only; full = all breakpoints (homepage) */
+  mode: "mobile" | "full";
+}) {
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
     containScroll: "trimSnaps",
     dragFree: false,
     skipSnaps: false,
+    loop: false,
   });
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -80,14 +92,38 @@ function MobileProductSlider({ products }: { products: Product[] }) {
     emblaApi?.reInit();
   }, [emblaApi, products]);
 
+  // Auto-advance only when there is overflow to scroll.
+  useEffect(() => {
+    if (!emblaApi) return undefined;
+    if (!(canPrev || canNext)) return undefined;
+
+    const timer = window.setInterval(() => {
+      if (!emblaApi) return;
+      if (emblaApi.canScrollNext()) {
+        emblaApi.scrollNext();
+      } else {
+        emblaApi.scrollTo(0);
+      }
+    }, PRODUCT_CAROUSEL_AUTO_MS);
+
+    return () => window.clearInterval(timer);
+  }, [emblaApi, canPrev, canNext, products.length]);
+
+  const showArrows = canPrev || canNext;
+  const slideClass =
+    mode === "full"
+      ? // Match homepage grid card widths: ~1 / 2 / 3 / 4 across breakpoints
+        "min-w-0 shrink-0 grow-0 basis-[82%] sm:basis-[calc((100%-1.25rem)/2)] lg:basis-[calc((100%-2.5rem)/3)] xl:basis-[calc((100%-3.75rem)/4)]"
+      : "min-w-0 shrink-0 grow-0 basis-[82%]";
+
   return (
-    <div className="relative sm:hidden">
+    <div className={`relative ${mode === "mobile" ? "sm:hidden" : ""}`}>
       <div className="overflow-hidden" ref={emblaRef}>
-        <div className="flex touch-pan-y gap-4">
+        <div className={`flex touch-pan-y ${mode === "full" ? "gap-5 lg:gap-6" : "gap-4"}`}>
           {products.map((product) => (
             <div
               key={product.id || product._id || product.slug}
-              className="min-w-0 shrink-0 grow-0 basis-[82%]"
+              className={slideClass}
             >
               <ProductCard product={product} />
             </div>
@@ -95,14 +131,14 @@ function MobileProductSlider({ products }: { products: Product[] }) {
         </div>
       </div>
 
-      {products.length > 1 ? (
-        <div className="mt-4 flex items-center justify-center gap-3">
+      {showArrows ? (
+        <>
           <button
             type="button"
             onClick={() => emblaApi?.scrollPrev()}
             disabled={!canPrev}
             aria-label="Previous product"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#003d4d]/20 bg-white text-[#003d4d] shadow-sm transition hover:bg-[#003d4d] hover:text-white disabled:pointer-events-none disabled:opacity-40"
+            className="absolute left-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#003d4d]/20 bg-white/95 text-[#003d4d] shadow-md transition hover:bg-[#003d4d] hover:text-white disabled:pointer-events-none disabled:opacity-40 sm:left-2 sm:h-11 sm:w-11"
           >
             <ChevronLeft size={20} />
           </button>
@@ -111,11 +147,11 @@ function MobileProductSlider({ products }: { products: Product[] }) {
             onClick={() => emblaApi?.scrollNext()}
             disabled={!canNext}
             aria-label="Next product"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#003d4d]/20 bg-white text-[#003d4d] shadow-sm transition hover:bg-[#003d4d] hover:text-white disabled:pointer-events-none disabled:opacity-40"
+            className="absolute right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#003d4d]/20 bg-white/95 text-[#003d4d] shadow-md transition hover:bg-[#003d4d] hover:text-white disabled:pointer-events-none disabled:opacity-40 sm:right-2 sm:h-11 sm:w-11"
           >
             <ChevronRight size={20} />
           </button>
-        </div>
+        </>
       ) : null}
     </div>
   );
@@ -133,6 +169,7 @@ export default function ProductGrid({
   viewAllHref,
   products: customProducts,
   showControls = false,
+  carousel = false,
   fixedProductType,
   initialProductType,
 }: ProductGridProps) {
@@ -273,19 +310,22 @@ export default function ProductGrid({
     ? "hidden gap-6 sm:grid sm:grid-cols-2 lg:grid-cols-3 lg:gap-7"
     : "hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-6";
 
-  const renderProductGrid = (gridProducts: Product[]) => (
-    <>
-      <MobileProductSlider products={gridProducts} />
-      <div className={desktopGridClass}>
-        {gridProducts.map((product) => (
-          <ProductCard
-            key={product.id || product._id || product.slug}
-            product={product}
-          />
-        ))}
-      </div>
-    </>
-  );
+  const renderProductGrid = (gridProducts: Product[]) =>
+    carousel ? (
+      <ProductCarousel products={gridProducts} mode="full" />
+    ) : (
+      <>
+        <ProductCarousel products={gridProducts} mode="mobile" />
+        <div className={desktopGridClass}>
+          {gridProducts.map((product) => (
+            <ProductCard
+              key={product.id || product._id || product.slug}
+              product={product}
+            />
+          ))}
+        </div>
+      </>
+    );
 
   if (
     !gridLoading &&
@@ -297,7 +337,7 @@ export default function ProductGrid({
   }
 
   return (
-    <section className="w-full bg-[#faf7f0] py-12 sm:py-14">
+    <section className="w-full bg-transparent py-12 sm:py-14">
     <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
       <div className="mb-8 text-center sm:mb-10">
         {badge ? (
@@ -306,7 +346,7 @@ export default function ProductGrid({
           </span>
         ) : null}
         <div className="mt-3 flex flex-col items-center gap-3">
-          <h2 className="text-2xl font-bold uppercase tracking-wide text-[#003d4d] sm:text-3xl">
+          <h2 className="text-2xl font-bold tracking-wide text-[#003d4d] sm:text-3xl">
             {resolvedTitle}
           </h2>
 
@@ -332,7 +372,7 @@ export default function ProductGrid({
               <input
                 type="text"
                 placeholder="Search products..."
-                className="w-full rounded-xl border border-slate-200 py-2 pl-10 pr-3 focus:outline-none focus:ring-2 focus:ring-orange-400"
+                className="w-full rounded-xl border border-slate-200 py-2 pl-10 pr-3 focus:outline-none focus:ring-2 focus:ring-[#003d4d]/40"
                 value={search}
                 onChange={(e) => {
                   setPage(1);
@@ -341,12 +381,12 @@ export default function ProductGrid({
               />
             </div>
 
-            <div className="rounded-2xl border border-orange-100 bg-white p-4 shadow-sm">
-              <h3 className="mb-3 font-semibold text-slate-900">Categories</h3>
+            <div className="rounded-2xl border border-[#E2C9A8] bg-white p-4 shadow-sm">
+              <h3 className="mb-3 font-semibold text-[#003D4D]">Categories</h3>
 
               <button
                 type="button"
-                className={`block text-left text-sm ${category === "" ? "font-bold text-orange-600" : "text-slate-600"}`}
+                className={`block text-left text-sm ${category === "" ? "font-bold text-[#7A330F]" : "text-slate-600"}`}
                 onClick={() => {
                   setCategory("");
                   setPage(1);
@@ -360,7 +400,7 @@ export default function ProductGrid({
                   <button
                     type="button"
                     key={cat.name}
-                    className={`block text-left text-sm ${category === cat.name ? "font-bold text-orange-600" : "text-slate-600"}`}
+                    className={`block text-left text-sm ${category === cat.name ? "font-bold text-[#7A330F]" : "text-slate-600"}`}
                     onClick={() => {
                       setCategory(cat.name);
                       setPage(1);
@@ -381,9 +421,20 @@ export default function ProductGrid({
                 label="Loading products"
                 fullScreen={false}
                 overlay={false}
-                className="rounded-3xl border border-orange-100 bg-white"
+                className="rounded-3xl border border-[#E2C9A8] bg-white"
                 size="lg"
               />
+            ) : carousel ? (
+              <div className="flex gap-5 overflow-hidden lg:gap-6">
+                {Array.from({ length: Math.min(limit, 4) }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="min-w-0 shrink-0 grow-0 basis-[82%] sm:basis-[calc((100%-1.25rem)/2)] lg:basis-[calc((100%-2.5rem)/3)] xl:basis-[calc((100%-3.75rem)/4)]"
+                  >
+                    <ProductSkeletonCard />
+                  </div>
+                ))}
+              </div>
             ) : (
               <>
                 <div className="flex gap-4 overflow-hidden sm:hidden">
@@ -403,7 +454,7 @@ export default function ProductGrid({
           ) : gridError ? (
             <div className="text-red-500">{gridError}</div>
           ) : isEmpty ? (
-            <div className="rounded-3xl border border-dashed border-orange-200 bg-orange-50/50 px-6 py-16 text-center">
+            <div className="rounded-3xl border border-dashed border-[#E2C9A8] bg-[#F0DCC4]/55/50 px-6 py-16 text-center">
               <p className="text-base font-semibold text-slate-800">No products found</p>
               <p className="mt-2 text-sm text-slate-600">
                 Try another product type, category, or search term.
@@ -418,7 +469,7 @@ export default function ProductGrid({
                   <button
                     disabled={page === 1}
                     onClick={() => setPage((prev) => prev - 1)}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-orange-600 disabled:pointer-events-none disabled:opacity-50 sm:h-12 sm:w-12"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#7A330F] disabled:pointer-events-none disabled:opacity-50 sm:h-12 sm:w-12"
                   >
                     <ChevronLeft size={20} />
                   </button>
@@ -427,8 +478,8 @@ export default function ProductGrid({
                       key={p}
                       onClick={() => setPage(p)}
                       className={`flex h-10 w-10 items-center justify-center rounded-full border text-sm font-semibold transition-colors sm:h-12 sm:w-12 ${page === p
-                        ? "border-orange-600 bg-orange-600 text-white shadow-md shadow-orange-600/20"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-orange-600"
+                        ? "border-[#003d4d] bg-[#003d4d] text-white shadow-md shadow-[#003d4d]/20"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#7A330F]"
                         }`}
                     >
                       {p}
@@ -437,7 +488,7 @@ export default function ProductGrid({
                   <button
                     disabled={page === pagination.totalPages}
                     onClick={() => setPage((prev) => prev + 1)}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-orange-600 disabled:pointer-events-none disabled:opacity-50 sm:h-12 sm:w-12"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#7A330F] disabled:pointer-events-none disabled:opacity-50 sm:h-12 sm:w-12"
                   >
                     <ChevronRight size={20} />
                   </button>

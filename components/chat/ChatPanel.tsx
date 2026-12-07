@@ -11,8 +11,11 @@ interface ChatPanelProps {
   messages: ChatMessageType[];
   quickReplies: QuickReply[];
   typing: boolean;
+  askAnythingLabel: string;
+  inputEnabled: boolean;
   onClose: () => void;
   onSend: (text: string) => void;
+  onQuickReply: (reply: QuickReply) => void;
 }
 
 function TypingIndicator() {
@@ -35,8 +38,11 @@ export default function ChatPanel({
   messages,
   quickReplies,
   typing,
+  askAnythingLabel,
+  inputEnabled,
   onClose,
   onSend,
+  onQuickReply,
 }: ChatPanelProps) {
   const [draft, setDraft] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
@@ -49,13 +55,15 @@ export default function ChatPanel({
   }, [messages, typing]);
 
   useEffect(() => {
+    if (!inputEnabled) return;
     if (window.matchMedia("(min-width: 640px)").matches) {
       inputRef.current?.focus();
     }
-  }, []);
+  }, [inputEnabled]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!inputEnabled) return;
     const text = draft.trim();
     if (!text) return;
     onSend(text);
@@ -71,7 +79,7 @@ export default function ChatPanel({
       <div className="flex shrink-0 items-center justify-between gap-3 bg-[#7A330F] px-4 py-3 text-white">
         <div className="flex min-w-0 items-center gap-3">
           <img
-            src="/assets/chatbot.webp"
+            src="/assets/chatbot.png"
             alt=""
             aria-hidden="true"
             className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-white/30"
@@ -80,7 +88,7 @@ export default function ChatPanel({
             <p id="kaka-dikro-chat-title" className="text-base font-semibold leading-tight">
               Kaka Dikro
             </p>
-            <p className="text-xs text-[#FFF9F5]/90">Ask us anything</p>
+            <p className="text-xs text-[#FFF9F5]/90">{askAnythingLabel}</p>
           </div>
         </div>
         <button
@@ -106,11 +114,11 @@ export default function ChatPanel({
         {typing ? <TypingIndicator /> : null}
       </div>
 
-      <QuickReplies replies={quickReplies} onSelect={onSend} />
+      <QuickReplies replies={quickReplies} onSelect={onQuickReply} />
 
       <form
         onSubmit={handleSubmit}
-        className="flex shrink-0 items-center gap-2 border-t border-orange-100 p-3"
+        className="flex shrink-0 items-center gap-2 border-t border-[#E2C9A8] p-3"
       >
         <label htmlFor="kaka-dikro-chat-input" className="sr-only">
           Message
@@ -120,14 +128,16 @@ export default function ChatPanel({
           ref={inputRef}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Ask a question"
+          placeholder={inputEnabled ? askAnythingLabel : "Select a language"}
+          disabled={!inputEnabled}
           enterKeyHint="send"
-          className="h-11 min-w-0 flex-1 rounded-full border border-orange-100 bg-white px-4 text-base text-[#003d4d] outline-none placeholder:text-[#003d4d]/50 focus:border-[#7A330F]"
+          className="h-11 min-w-0 flex-1 rounded-full border border-[#E2C9A8] bg-white px-4 text-base text-[#003d4d] outline-none placeholder:text-[#003d4d]/50 focus:border-[#7A330F] disabled:cursor-not-allowed disabled:bg-[#FFF9F5] disabled:opacity-70"
         />
         <button
           type="submit"
           aria-label="Send message"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#7A330F] text-white hover:bg-[#5f2609]"
+          disabled={!inputEnabled}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#7A330F] text-white hover:bg-[#5f2609] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Send size={18} aria-hidden="true" />
         </button>

@@ -1,5 +1,14 @@
 import * as z from "zod";
 
+/** Password rule shared by register / change-password: special character only. */
+export const passwordSchema = z
+  .string()
+  .min(1, "Password is required")
+  .regex(
+    /[^A-Za-z0-9]/,
+    "Password must include at least one special character (e.g. @, !, #, $)",
+  );
+
 export const registerSchema = z.object({
   name: z
     .string()
@@ -12,12 +21,7 @@ export const registerSchema = z.object({
     .trim()
     .min(1, "Email is required")
     .email("Please enter a valid email address"),
-  password: z
-    .string()
-    .min(1, "Password is required")
-    .min(10, "Password must be at least 10 characters")
-    .max(15, "Password cannot exceed 15 characters")
-    .regex(/[A-Z]/, "Password must contain at least one uppercase letter"),
+  password: passwordSchema,
 });
 
 export const loginSchema = z.object({
@@ -26,11 +30,7 @@ export const loginSchema = z.object({
     .trim()
     .min(1, "Email is required")
     .email("Please enter a valid email address"),
-  password: z
-    .string()
-    .min(1, "Password is required")
-    .min(10, "Password must be at least 10 characters")
-    .max(15, "Password cannot exceed 15 characters"),
+  password: z.string().min(1, "Password is required"),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

@@ -1,10 +1,10 @@
 "use client";
 
-import AboutPreview from "@/components/aboutUs/aboutPreview";
 import CustomerReviews from "@/components/ui/CustomerReviews";
 import HeroSection from "@/components/ui/HeroSection";
 import WhoWeAre from "@/components/aboutUs/whoWeAre";
 import FAQSection from "@/components/ui/FaqSection";
+import OurStoryBanner from "@/components/ui/OurStoryBanner";
 import { generalFaqs } from "@/utils/constants";
 import ProductLines from "@/components/ui/ProductLines";
 
@@ -17,7 +17,7 @@ export default function AboutPageClient() {
         alt="About Kaka Dikro"
       />
       <WhoWeAre />
-      <AboutPreview showCTA={false} />
+      <OurStoryBanner variant="general" />
       <ProductLines />
       <CustomerReviews />
       <FAQSection

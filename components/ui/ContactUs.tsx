@@ -112,10 +112,10 @@ export default function ContactUs() {
     <section className="py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex rounded-full border border-orange-200 bg-white px-4 py-1 text-sm font-medium text-orange-700">
+          <span className="inline-flex rounded-full border border-[#E2C9A8] bg-white px-4 py-1 text-sm font-medium text-[#7A330F]">
             Contact Us
           </span>
-          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#003D4D] sm:text-4xl">
             Let&apos;s talk about your next order
           </h2>
           <p className="mt-3 text-base leading-7 text-slate-600">
@@ -124,7 +124,7 @@ export default function ContactUs() {
           </p>
         </div>
 
-        <div className="mt-12 grid overflow-hidden rounded-[2rem] border border-orange-100 bg-white shadow-[0_28px_80px_-38px_rgba(194,65,12,0.35)] lg:grid-cols-[0.95fr_1.05fr]">
+        <div className="mt-12 grid overflow-hidden rounded-[2rem] border border-[#E2C9A8] bg-white shadow-[0_28px_80px_-38px_rgba(194,65,12,0.35)] lg:grid-cols-[0.95fr_1.05fr]">
           <div className="relative min-h-[420px]">
             <Image
               src="/assets/contact.webp"
@@ -140,7 +140,7 @@ export default function ContactUs() {
                 <p className="text-sm font-medium uppercase tracking-[0.28em] text-orange-200">
                   Get in touch
                 </p>
-                <h3 className="mt-4 max-w-sm text-3xl font-semibold leading-tight sm:text-4xl">
+                <h3 className="mt-4 max-w-sm text-3xl font-semibold leading-tight sm:text-4xl text-orange-50/85">
                   We&apos;re here to help your kitchen stay full of flavor.
                 </h3>
                 <p className="mt-4 max-w-md text-sm leading-7 text-orange-50/85 sm:text-base">
@@ -201,7 +201,7 @@ export default function ContactUs() {
                     </div>
                   </div>
 
-                  <h3 className="text-2xl font-semibold text-slate-900">
+                  <h3 className="text-2xl font-semibold text-[#003D4D]">
                     Thank you!
                   </h3>
 
@@ -225,7 +225,7 @@ export default function ContactUs() {
               ) : (
                 <div className="w-full max-w-2xl">
                   <div className="mb-6">
-                    <h3 className="text-2xl font-semibold text-slate-900">
+                    <h3 className="text-2xl font-semibold text-[#003D4D]">
                       Send us a message
                     </h3>
                     <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -245,7 +245,7 @@ export default function ContactUs() {
                         value={formData.name}
                         onChange={handleChange}
                         placeholder="Enter your full name"
-                        className={`${inputClassName} ${errors.name ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-orange-100"}`}
+                        className={`${inputClassName} ${errors.name ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-[#E2C9A8]"}`}
                       />
                       {errors.name ? <p className="mt-2 text-sm text-red-500">{errors.name}</p> : null}
                     </div>
@@ -262,7 +262,7 @@ export default function ContactUs() {
                           value={formData.email}
                           onChange={handleChange}
                           placeholder="you@example.com"
-                          className={`${inputClassName} ${errors.email ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-orange-100"}`}
+                          className={`${inputClassName} ${errors.email ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-[#E2C9A8]"}`}
                         />
                         {errors.email ? <p className="mt-2 text-sm text-red-500">{errors.email}</p> : null}
                       </div>
@@ -279,7 +279,7 @@ export default function ContactUs() {
                           value={formData.phone}
                           onChange={handleChange}
                           placeholder="10-digit mobile number"
-                          className={`${inputClassName} ${errors.phone ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-orange-100"}`}
+                          className={`${inputClassName} ${errors.phone ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-[#E2C9A8]"}`}
                         />
                         {errors.phone ? <p className="mt-2 text-sm text-red-500">{errors.phone}</p> : null}
                       </div>
@@ -296,7 +296,7 @@ export default function ContactUs() {
                         value={formData.subject}
                         onChange={handleChange}
                         placeholder="What is this about?"
-                        className={`${inputClassName} ${errors.subject ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-orange-100"}`}
+                        className={`${inputClassName} ${errors.subject ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-[#E2C9A8]"}`}
                       />
                       {errors.subject ? <p className="mt-2 text-sm text-red-500">{errors.subject}</p> : null}
                     </div>
@@ -312,7 +312,7 @@ export default function ContactUs() {
                         value={formData.message}
                         onChange={handleChange}
                         placeholder="Tell us how we can help you..."
-                        className={`${inputClassName} min-h-[140px] resize-none ${errors.message ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-orange-100"}`}
+                        className={`${inputClassName} min-h-[140px] resize-none ${errors.message ? "border-red-300 focus:border-red-400 focus:ring-red-100" : "border-[#E2C9A8]"}`}
                       />
                       {errors.message ? <p className="mt-2 text-sm text-red-500">{errors.message}</p> : null}
                     </div>

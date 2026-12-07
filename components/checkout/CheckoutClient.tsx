@@ -31,7 +31,11 @@ import {
   isOnlinePaymentMethod,
   needsOnlineCheckout,
 } from "@/lib/paymentLabels";
-import { clearCheckoutIdempotencyKey, hasCheckoutIdempotencyKey } from "@/lib/guestSession";
+import {
+  buildCheckoutCartFingerprint,
+  clearCheckoutIdempotencyKey,
+  syncCheckoutIdempotencyWithCart,
+} from "@/lib/guestSession";
 import { openMagicCheckout, openRazorpayCheckout } from "@/lib/razorpay";
 import { shippingAddressSchema, type ShippingAddressInput } from "@/lib/validations/order";
 import { getVariantKey } from "@/lib/variantLabel";
@@ -132,7 +136,7 @@ function AddressField({
       <div
         className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-3 shadow-sm transition ${error
           ? "border-red-300 shadow-red-100"
-          : "border-orange-100 focus-within:border-orange-300 focus-within:shadow-orange-100"
+          : "border-[#E2C9A8] focus-within:border-orange-300 focus-within:shadow-orange-100"
           }`}
       >
         <Icon
@@ -177,6 +181,19 @@ export default function CheckoutClient() {
   // never when the live cart still has items for a new checkout.
   const showPayNow =
     needsOnlineCheckout(order) && (Boolean(retryOrderId) || cart.totalItems === 0);
+
+  const cartFingerprint = buildCheckoutCartFingerprint(
+    cart.items.map((item) => ({
+      productId: item.productId,
+      weight: getVariantKey(item.variant) || item.variant?.name || item.variant?.weight || "",
+      quantity: item.quantity,
+    }))
+  );
+
+  // Drop sticky Magic Checkout keys when the live cart changes (client-only).
+  useEffect(() => {
+    syncCheckoutIdempotencyWithCart(cartFingerprint);
+  }, [cartFingerprint]);
 
   const {
     control,
@@ -269,7 +286,7 @@ export default function CheckoutClient() {
   }, [currentUser, dispatch, retryOrderId, router]);
 
   const handleMagicCheckout = async () => {
-    if (!cart.items.length && !hasCheckoutIdempotencyKey()) {
+    if (!cart.items.length) {
       showAlert({
         type: "info",
         message: "Your cart is empty. Add a few items before checkout.",
@@ -280,7 +297,7 @@ export default function CheckoutClient() {
     setPaymentLoading(true);
 
     try {
-      const session = await startMagicCheckout();
+      const session = await startMagicCheckout(cart.items);
       const checkoutResponse = await openMagicCheckout({
         key: session.razorpay.key,
         order_id: session.razorpay.orderId,
@@ -315,10 +332,14 @@ export default function CheckoutClient() {
         "Checkout was not completed. Your items stay in the cart. Open checkout again to continue."
       );
       const closed = message.toLowerCase().includes("closed before payment");
+      if (closed) {
+        // Abandon this pending Magic session so the next attempt follows the live cart.
+        clearCheckoutIdempotencyKey();
+      }
       showAlert({
         type: closed ? "info" : "error",
         message: closed
-          ? "Checkout was closed. Your items stay in the cart with no time limit. Use Checkout again to continue, or log in and open Track Order for this order."
+          ? "Checkout was closed. Your items stay in the cart. Use Checkout again when you are ready."
           : message,
       });
     } finally {
@@ -507,8 +528,7 @@ export default function CheckoutClient() {
   };
 
   const hasCartItems = cart.totalItems > 0;
-  const canResumeCheckout = hasCheckoutIdempotencyKey();
-  const canShowCheckoutForm = (hasCartItems || canResumeCheckout) && !showPayNow;
+  const canShowCheckoutForm = hasCartItems && !showPayNow;
   const summaryItems = showPayNow && order
     ? order.items.map((item) => ({
         key: `${item.productId}-${item.weight}`,
@@ -543,15 +563,15 @@ export default function CheckoutClient() {
       : "Your cart is currently empty";
 
   return (
-    <section className="bg-[linear-gradient(180deg,_#fff7ed_0%,_#ffffff_28%,_#f8fafc_100%)]">
+    <section className="bg-page-texture">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-        <div className="rounded-[32px] border border-orange-100 bg-white/95 p-6 shadow-[0_20px_60px_-28px_rgba(122,51,15,0.35)] sm:p-8">
+        <div className="rounded-[32px] border border-[#E2C9A8] bg-white/95 p-6 shadow-[0_20px_60px_-28px_rgba(122,51,15,0.35)] sm:p-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-orange-700">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#7A330F]">
                 Checkout
               </p>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#003D4D] sm:text-4xl">
                 Review your cart and confirm delivery
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
@@ -560,8 +580,8 @@ export default function CheckoutClient() {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl bg-orange-50 px-4 py-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-700">
+              <div className="rounded-2xl bg-[#F0DCC4]/55 px-4 py-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7A330F]">
                   Items
                 </p>
                 <p className="mt-1 text-xl font-semibold text-slate-900">{summaryItemCount}</p>
@@ -594,13 +614,13 @@ export default function CheckoutClient() {
 
         <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="space-y-8">
-            <div className="rounded-[30px] border border-orange-100 bg-white p-5 shadow-sm sm:p-6">
+            <div className="rounded-[30px] border border-[#E2C9A8] bg-white p-5 shadow-sm sm:p-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-100">
-                  <ShoppingBag className="h-5 w-5 text-orange-700" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F0DCC4]/55">
+                  <ShoppingBag className="h-5 w-5 text-[#7A330F]" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold text-slate-900">{summaryTitle}</h2>
+                  <h2 className="text-xl font-semibold text-[#003D4D]">{summaryTitle}</h2>
                   <p className="text-sm text-slate-500">{summarySubtitle}</p>
                 </div>
               </div>
@@ -615,7 +635,7 @@ export default function CheckoutClient() {
                       <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-white">
                         <CatalogImage
                           src={item.image}
-                          fallback="/assets/kde-logo.png"
+                          fallback="/assets/logo.png"
                           alt={item.name}
                           fill
                           sizes="80px"
@@ -650,7 +670,7 @@ export default function CheckoutClient() {
                     </article>
                   ))
                 ) : (
-                  <div className="rounded-[24px] border border-dashed border-orange-200 bg-orange-50/50 px-5 py-8 text-center">
+                  <div className="rounded-[24px] border border-dashed border-[#E2C9A8] bg-[#F0DCC4]/55/50 px-5 py-8 text-center">
                     <p className="text-lg font-semibold text-slate-900">No items ready for checkout</p>
                     <p className="mt-2 text-sm text-slate-500">
                       Add products to your cart before placing an order.
@@ -694,7 +714,7 @@ export default function CheckoutClient() {
                     <BadgeCheck className="h-5 w-5 text-emerald-700" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-semibold text-slate-900">
+                    <h2 className="text-xl font-semibold text-[#003D4D]">
                       {order.paymentStatus === "paid"
                         ? "Order confirmed"
                         : "Awaiting payment"}
@@ -728,7 +748,7 @@ export default function CheckoutClient() {
 
                 <div className="mt-5 rounded-2xl border border-slate-100 bg-slate-50 p-4">
                   <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                    <CreditCard className="h-4 w-4 text-orange-600" />
+                    <CreditCard className="h-4 w-4 text-[#7A330F]" />
                     Payment details
                   </div>
                   <p className="mt-2 text-sm text-slate-600">
@@ -761,7 +781,7 @@ export default function CheckoutClient() {
                 <div className="mt-5 rounded-2xl border border-slate-100 bg-slate-50 p-4 sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                      <MapPinned className="h-4 w-4 text-orange-600" />
+                      <MapPinned className="h-4 w-4 text-[#7A330F]" />
                       Shipping address
                     </div>
 
@@ -770,7 +790,7 @@ export default function CheckoutClient() {
                         type="button"
                         onClick={handleStartAddressEdit}
                         disabled={orderState.actionLoading}
-                        className="inline-flex items-center gap-2 self-start rounded-full border border-orange-200 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-orange-700 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex items-center gap-2 self-start rounded-full border border-[#E2C9A8] bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#7A330F] transition hover:bg-[#F0DCC4]/55 disabled:cursor-not-allowed disabled:opacity-60"
                         aria-label="Edit shipping address"
                       >
                         <Pencil className="h-4 w-4" />
@@ -876,7 +896,7 @@ export default function CheckoutClient() {
                     <BadgeCheck className="h-5 w-5 text-emerald-700" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-semibold text-slate-900">
+                    <h2 className="text-xl font-semibold text-[#003D4D]">
                       {order.paymentStatus === "paid"
                         ? "Order confirmed"
                         : "Order placed"}
@@ -922,13 +942,13 @@ export default function CheckoutClient() {
 
           <div>
             {canShowCheckoutForm ? (
-              <div className="rounded-[30px] border border-orange-100 bg-white p-5 shadow-sm sm:p-6">
+              <div className="rounded-[30px] border border-[#E2C9A8] bg-white p-5 shadow-sm sm:p-6">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-100">
-                    <NotebookText className="h-5 w-5 text-orange-700" />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F0DCC4]/55">
+                    <NotebookText className="h-5 w-5 text-[#7A330F]" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-semibold text-slate-900">
+                    <h2 className="text-xl font-semibold text-[#003D4D]">
                       Shipping address
                     </h2>
                     <p className="mt-1 text-sm text-slate-500">
@@ -938,7 +958,7 @@ export default function CheckoutClient() {
                 </div>
 
                 <div className="mt-6 space-y-5">
-                  <div className="rounded-[24px] border border-orange-100 bg-orange-50/60 p-4 text-sm leading-6 text-slate-600">
+                  <div className="rounded-[24px] border border-[#E2C9A8] bg-[#F0DCC4]/55/60 p-4 text-sm leading-6 text-slate-600">
                     Checkout will ask for your mobile number, send a one-time password, and collect the delivery address. You do not need an account to pay.
                   </div>
                   <button
@@ -947,17 +967,13 @@ export default function CheckoutClient() {
                     disabled={paymentLoading}
                     className="inline-flex w-full items-center justify-center rounded-full bg-[#7A330F] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#5f2609] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {paymentLoading
-                      ? "Opening checkout..."
-                      : hasCartItems
-                        ? "Continue to secure checkout"
-                        : "Continue your checkout"}
+                    {paymentLoading ? "Opening checkout..." : "Continue to secure checkout"}
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="rounded-[30px] border border-orange-100 bg-white p-5 shadow-sm sm:p-6">
-                <h2 className="text-xl font-semibold text-slate-900">
+              <div className="rounded-[30px] border border-[#E2C9A8] bg-white p-5 shadow-sm sm:p-6">
+                <h2 className="text-xl font-semibold text-[#003D4D]">
                   {showPayNow && order
                     ? "Complete payment"
                     : order

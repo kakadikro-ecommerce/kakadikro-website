@@ -20,7 +20,7 @@ export default function AboutPreview({ showCTA = true }) {
         </div>
 
         <div className="flex flex-col justify-center">
-          <h2 className="text-2xl md:text-4xl font-bold text-gray-800 mb-4">
+          <h2 className="text-2xl md:text-4xl font-bold text-[#003D4D] mb-4">
             About Us
           </h2>
 

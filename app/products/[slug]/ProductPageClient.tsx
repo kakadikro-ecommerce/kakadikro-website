@@ -33,9 +33,15 @@ export default function ProductPageClient() {
   );
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const resolvedType = resolveProductType(selectedProduct?.productType);
-  const productType = resolvedType || null;
-  const heroFallback = getHeroBannerFallback(productType || "HOME");
-  const heroImage = useHeroBannerImage(productType, heroFallback);
+  // Defer banner fetch until product type is known (avoids HOME→type static flash).
+  const bannerPlacement =
+    !selectedLoading && selectedProduct
+      ? resolvedType === "CROSSLINE" || resolvedType === "CROSSLIFE"
+        ? resolvedType
+        : null
+      : undefined;
+  const heroFallback = getHeroBannerFallback(resolvedType || "HOME");
+  const hero = useHeroBannerImage(bannerPlacement, heroFallback);
 
   useEffect(() => {
     if (!slug) {
@@ -81,7 +87,6 @@ export default function ProductPageClient() {
       <main className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <Loader
           label="Preparing product details"
-          className="rounded-[32px] border border-orange-100 bg-white shadow-sm"
           size="lg"
         />
       </main>
@@ -118,8 +123,9 @@ export default function ProductPageClient() {
   return (
     <main>
       <HeroSection
-        image={heroImage}
-        fallbackImage={heroFallback}
+        image={hero.image}
+        fallbackImage={hero.fallbackImage}
+        isLoading={hero.isLoading}
         alt={isElectronics ? "Kaka Dikro Crossline" : "Kaka Dikro Crosslife"}
       />
       {/* <ProductPageIntro product={selectedProduct} /> */}

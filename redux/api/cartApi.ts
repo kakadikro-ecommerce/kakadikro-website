@@ -69,7 +69,7 @@ const mapCartItem = (item: RawCartItem): CartItem => {
     // Prefer cart-line snapshot fields so renamed catalog products cannot
     // rewrite what the shopper already added.
     name: item.name || "Cart item",
-    image: item.productImage || item.image || product?.images?.[0]?.url || "/kde-logo.png",
+    image: item.productImage || item.image || product?.images?.[0]?.url || "/assets/logo.png",
     category: item.category || product?.category,
     variant: buildVariant(item),
     quantity: item.quantity ?? 1,

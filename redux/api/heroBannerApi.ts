@@ -1,5 +1,4 @@
 import axios from "@/lib/axios";
-import { toCloudFrontMediaUrl } from "@/lib/image";
 import type { ProductType } from "@/types/product";
 
 export type HeroBannerPlacement = "HOME" | ProductType;
@@ -16,6 +15,7 @@ export interface HeroBanner {
 }
 
 export const HOME_HERO_FALLBACK_IMAGES = [
+  "/assets/01.png",
   "/assets/heroes/hero-crosslife.webp",
   "/assets/heroes/hero-crosslife2.webp",
   "/assets/heroes/hero-crossline.webp",
@@ -44,20 +44,10 @@ export const getActiveHeroBanners = async (
   const payload = response.data;
   const items = Array.isArray(payload?.data) ? payload.data : [];
 
-  return items
-    .filter(
-      (item: HeroBanner) =>
-        item?.productType === placement && Boolean(item?.image?.url)
-    )
-    .map((item: HeroBanner) => ({
-      ...item,
-      image: item.image
-        ? {
-            ...item.image,
-            url: toCloudFrontMediaUrl(item.image.url),
-          }
-        : null,
-    }));
+  return items.filter(
+    (item: HeroBanner) =>
+      item?.productType === placement && Boolean(item?.image?.url)
+  );
 };
 
 export const getActiveHeroBanner = async (

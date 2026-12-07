@@ -8,6 +8,7 @@ import ProductProcess from "@/components/product/ProductProcess";
 import ProductLines from "@/components/ui/ProductLines";
 import BrandStories from "@/components/ui/BrandStories";
 import FAQSection from "@/components/ui/FaqSection";
+import OurStoryBanner from "@/components/ui/OurStoryBanner";
 import { getProductTypeCatalog } from "@/lib/productTypeCatalog";
 import { generalFaqs } from "@/utils/constants";
 
@@ -18,15 +19,13 @@ export default function HomePageClient() {
   return (
     <main>
       <HeroCarousel />
-      <WhyChooseUs />
-      <ProductLines />
-      <BrandStories />
       <ProductGrid
         badge="Cross Life — Foods & Spices"
         title={groceryCatalog.listingTitle}
         description={groceryCatalog.listingDescription}
         fixedProductType="CROSSLIFE"
-        limit={4}
+        limit={8}
+        carousel
         showViewAllButton
         viewAllHref="/products?type=CROSSLIFE"
       />
@@ -36,11 +35,16 @@ export default function HomePageClient() {
         title={electronicsCatalog.listingTitle}
         description={electronicsCatalog.listingDescription}
         fixedProductType="CROSSLINE"
-        limit={4}
+        limit={8}
+        carousel
         showViewAllButton
         viewAllHref="/products?type=CROSSLINE"
       />
       <ProductProcess line="line" />
+      <OurStoryBanner variant="general" className="mt-6 md:mt-10" />
+      <WhyChooseUs />
+      <ProductLines />
+      <BrandStories />
       <CustomerReviews />
       <FAQSection faqs={generalFaqs} />
     </main>

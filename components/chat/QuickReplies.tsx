@@ -2,7 +2,7 @@ import type { QuickReply } from "@/types/chat";
 
 interface QuickRepliesProps {
   replies: QuickReply[];
-  onSelect: (prompt: string) => void;
+  onSelect: (reply: QuickReply) => void;
 }
 
 export default function QuickReplies({ replies, onSelect }: QuickRepliesProps) {
@@ -12,8 +12,8 @@ export default function QuickReplies({ replies, onSelect }: QuickRepliesProps) {
         <button
           key={reply.id}
           type="button"
-          onClick={() => onSelect(reply.prompt)}
-          className="min-h-11 shrink-0 rounded-full border border-orange-100 bg-white px-3 text-sm text-[#003d4d] transition-colors hover:bg-[#FFF9F5]"
+          onClick={() => onSelect(reply)}
+          className="min-h-11 shrink-0 rounded-full border border-[#E2C9A8] bg-white px-3 text-sm text-[#003d4d] transition-colors hover:bg-transparent"
         >
           {reply.label}
         </button>

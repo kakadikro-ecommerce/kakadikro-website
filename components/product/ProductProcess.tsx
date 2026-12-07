@@ -73,11 +73,11 @@ export default function ProductProcess({ line = "life" }: { line?: "life" | "lin
     <section className="w-full py-14 md:py-20">
       <div className="max-w-6xl mx-auto px-4 md:px-6">
         <div className="text-center mb-12">
-          <span className="inline-flex rounded-full bg-orange-100 px-4 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-orange-700">
+          <span className="inline-flex rounded-full bg-[#F0DCC4]/55 px-4 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#7A330F]">
             {line === "life" ? "Our Cross Life Process" : "Our Cross Line Process"}
           </span>
 
-          <h2 className="mt-4 text-2xl md:text-4xl font-semibold text-slate-900">
+          <h2 className="mt-4 text-2xl md:text-4xl font-semibold text-[#003D4D]">
             {process.title}
           </h2>
 
@@ -94,13 +94,13 @@ export default function ProductProcess({ line = "life" }: { line?: "life" | "lin
             >
               <div
                 className={`flex h-16 w-16 items-center justify-center rounded-full text-white shadow-md ${
-                  line === "life" ? "bg-[#1f7a34]" : "bg-[#8E1A22]"
+                  line === "life" ? "bg-[#003d4d]" : "bg-[#7A330F]"
                 }`}
               >
                 {step.icon}
               </div>
 
-              <h3 className="mt-4 text-lg font-semibold text-slate-900">
+              <h3 className="mt-4 text-lg font-semibold text-[#003D4D]">
                 {step.title}
               </h3>
 

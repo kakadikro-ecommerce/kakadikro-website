@@ -27,15 +27,15 @@ export default function CartItem({
   const dispatch = useAppDispatch();
 
   return (
-    <article className="rounded-3xl border border-orange-100 bg-white p-4 shadow-sm">
+    <article className="rounded-3xl border border-[#E2C9A8] bg-white p-4 shadow-sm">
       <div className="flex gap-4">
         <Link
           href={item.slug ? `/products/${item.slug}` : "/products"}
-          className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-orange-50"
+          className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#F0DCC4]/55"
         >
           <CatalogImage
             src={item.image}
-            fallback="/assets/kde-logo.png"
+            fallback="/assets/logo.png"
             alt={item.name}
             fill
             sizes="80px"
@@ -51,7 +51,7 @@ export default function CartItem({
             <div className="min-w-0">
               <Link
                 href={item.slug ? `/products/${item.slug}` : "/products"}
-                className="line-clamp-2 text-sm font-semibold text-slate-900 transition hover:text-orange-600"
+                className="line-clamp-2 text-sm font-semibold text-slate-900 transition hover:text-[#7A330F]"
               >
                 {item.name}
               </Link>
@@ -73,7 +73,7 @@ export default function CartItem({
           </div>
 
           <div className="mt-4 flex items-center justify-between gap-3">
-            <div className="inline-flex items-center rounded-full border border-orange-200 bg-orange-50 p-1">
+            <div className="inline-flex items-center rounded-full border border-[#E2C9A8] bg-[#F0DCC4]/55 p-1">
               <button
                 type="button"
                 onClick={onDecrease}

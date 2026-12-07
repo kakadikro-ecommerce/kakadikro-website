@@ -24,7 +24,7 @@ export default function ProductPageIntro({ product }: ProductPageIntroProps) {
     catalog.introDescription;
 
   return (
-    <section className="border-b border-orange-100/80 bg-[#fdfcf0]">
+    <section className="border-b border-[#E2C9A8]/80 bg-transparent">
       <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
         <nav
           aria-label="Breadcrumb"
@@ -50,10 +50,10 @@ export default function ProductPageIntro({ product }: ProductPageIntroProps) {
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
           <div>
-            <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-orange-700">
+            <span className="inline-flex rounded-full bg-[#F0DCC4]/55 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#7A330F]">
               {catalog.introBadge}
             </span>
-            <h2 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+            <h2 className="mt-4 text-2xl font-semibold tracking-tight text-[#003D4D] sm:text-3xl">
               {product.name}
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
@@ -70,13 +70,13 @@ export default function ProductPageIntro({ product }: ProductPageIntroProps) {
               return (
                 <div
                   key={step.title}
-                  className="flex items-start gap-3 rounded-2xl border border-orange-100 bg-white/80 p-3.5 shadow-sm shadow-orange-50"
+                  className="flex items-start gap-3 rounded-2xl border border-[#E2C9A8] bg-white/80 p-3.5 shadow-sm shadow-orange-50"
                 >
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#7A330F] text-white">
                     <Icon size={18} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-900">
+                    <h3 className="text-sm font-semibold text-[#003D4D]">
                       {step.title}
                     </h3>
                     <p className="mt-0.5 text-xs leading-5 text-slate-600 sm:text-sm">

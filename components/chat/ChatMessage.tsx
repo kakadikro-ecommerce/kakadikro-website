@@ -30,7 +30,7 @@ export default function ChatMessage({ message }: { message: ChatMessageType }) {
         className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${
           isUser
             ? "bg-[#7A330F] text-white"
-            : "bg-[#FFF9F5] text-[#7A330F]"
+            : "bg-transparent text-[#7A330F]"
         }`}
       >
         <p className="break-words">{message.text}</p>

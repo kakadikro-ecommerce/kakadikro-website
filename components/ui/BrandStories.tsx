@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Volume2, VolumeX, X } from "lucide-react";
 import { getBrandStories, type BrandStory } from "@/redux/api/brandVideoApi";
-import { toCloudFrontMediaUrl } from "@/lib/image";
 
 const CARD_WIDTH_PX = 260;
 const CARD_GAP_PX = 20;
@@ -49,7 +48,7 @@ function ProductChip({
     >
       {product.image ? (
         <img
-          src={toCloudFrontMediaUrl(product.image)}
+          src={product.image}
           alt=""
           className="h-10 w-10 shrink-0 rounded-md object-cover"
         />
@@ -107,7 +106,7 @@ function ReelCard({
       >
         <video
           ref={videoRef}
-          src={toCloudFrontMediaUrl(story.video?.url)}
+          src={story.video?.url || ""}
           className="h-full w-full object-cover"
           muted
           playsInline
@@ -234,7 +233,7 @@ function StoryViewer({
                 <video
                   key={`${story.id}-${active ? "play" : "idle"}`}
                   ref={active ? activeVideoRef : undefined}
-                  src={toCloudFrontMediaUrl(story.video?.url)}
+                  src={story.video?.url || ""}
                   className="h-full w-full object-cover"
                   muted={!active || muted}
                   playsInline
@@ -342,10 +341,10 @@ export default function BrandStories() {
   };
 
   return (
-    <section className="bg-[#FFF9F5] py-14">
+    <section className="bg-transparent py-14">
       <div className="mx-auto max-w-6xl px-4">
         <div className="mb-8 text-center">
-          <h2 className="text-3xl font-semibold text-[#3d3428] md:text-4xl">
+          <h2 className="text-3xl font-semibold text-[#003D4D] md:text-4xl">
             Watch Our Stories
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-sm text-[#6d6256] md:text-base">

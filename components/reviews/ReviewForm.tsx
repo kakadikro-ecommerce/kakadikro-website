@@ -71,11 +71,11 @@ export default function ReviewForm(props: Props) {
           reset({ rating: 0, comment: "" });
         }
       })}
-      className={`rounded-[28px] border border-orange-100 bg-white p-5 shadow-[0_18px_60px_rgba(0,61,77,0.08)] sm:p-6 ${props.className ?? ""}`}
+      className={`rounded-[28px] border border-[#E2C9A8] bg-white p-5 shadow-[0_18px_60px_rgba(0,61,77,0.08)] sm:p-6 ${props.className ?? ""}`}
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-slate-900 sm:text-xl">
+          <h3 className="text-lg font-semibold text-[#003D4D] sm:text-xl">
             {props.mode === "create" ? "Write a review" : "Edit your review"}
           </h3>
           <p className="mt-1 text-sm text-slate-500">

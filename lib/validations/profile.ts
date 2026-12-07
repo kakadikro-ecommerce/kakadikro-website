@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { passwordSchema } from "./auth";
 
 export const updateProfileSchema = z.object({
   name: z
@@ -10,11 +11,7 @@ export const updateProfileSchema = z.object({
 
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
-  newPassword: z
-    .string()
-    .min(10, "Password must be at least 10 characters")
-    .max(15, "Password cannot exceed 15 characters")
-    .regex(/[A-Z]/, "Must contain at least one uppercase letter"),
+  newPassword: passwordSchema,
 });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

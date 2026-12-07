@@ -197,7 +197,7 @@ export default function ProductReviewsSection({
             <div className="rounded-[28px] border border-slate-100 bg-white p-5 shadow-[0_18px_60px_rgba(0,61,77,0.06)]">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-lg font-semibold text-slate-900">All reviews</h3>
+                  <h3 className="text-lg font-semibold text-[#003D4D]">All reviews</h3>
                   <p className="mt-1 text-sm text-slate-500">
                     {reviews.length} review{reviews.length === 1 ? "" : "s"} collected so far.
                   </p>

@@ -262,12 +262,12 @@ const Header = () => {
   );
 
   const navLinkClass = (href: string) =>
-    `group relative px-1 py-1.5 transition-colors ${
+    `group relative px-1 pb-2.5 pt-1.5 transition-colors ${
       isCurrent(href) ? "text-[#1f7a34]" : "hover:text-[#1f7a34]"
     }`;
 
   const navUnderline = (href: string) =>
-    `absolute bottom-0 left-0 h-[2px] rounded-full bg-[#1f7a34] transition-all duration-300 ${
+    `absolute bottom-1 left-0 h-[2px] rounded-full bg-[#1f7a34] transition-all duration-300 ${
       isCurrent(href) ? "w-full" : "w-0 group-hover:w-full"
     }`;
 
@@ -327,11 +327,7 @@ const Header = () => {
 
   return (
     <>
-      <header
-        className={`sticky top-0 z-50 w-full border-b border-[#f0e4d4] shadow-[0_1px_0_rgba(122,51,15,0.04)] ${
-          isMenuOpen ? "bg-[#fffaf6]" : "bg-[#fffaf6]/95 backdrop-blur"
-        }`}
-      >
+      <header className="bg-page-texture sticky top-0 z-50 isolate">
         <div className="container mx-auto px-4 md:px-6 xl:px-8">
           {/* Top row: search | logo | icons */}
           <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2 md:gap-4 md:py-2.5">
@@ -375,7 +371,7 @@ const Header = () => {
           </div>
 
           {/* Bottom row: nav links (desktop / tablet landscape) */}
-          <div className="hidden border-t border-[#f0e4d4] py-0.5 lg:flex lg:justify-center">
+          <div className="hidden border-t border-[#f0e4d4] pb-2 pt-1 lg:flex lg:justify-center">
             {desktopNav}
           </div>
         </div>
@@ -415,7 +411,7 @@ const Header = () => {
               aria-label="Close menu overlay"
             />
 
-            <div className="fixed right-0 top-0 z-50 flex h-full w-[88%] max-w-sm flex-col bg-white opacity-100 p-5 shadow-2xl sm:p-6">
+            <div className="bg-page-texture fixed right-0 top-0 z-50 flex h-full w-[88%] max-w-sm flex-col opacity-100 p-5 shadow-2xl sm:p-6">
               <div className="mb-6 flex items-center justify-between">
                 <span className="text-lg font-semibold text-slate-900">Menu</span>
                 <button

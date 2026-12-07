@@ -58,7 +58,7 @@ interface RawOrderResponse {
   order?: RawOrder;
 }
 
-const DEFAULT_IMAGE = "/assets/kde-logo.png";
+const DEFAULT_IMAGE = "/assets/logo.png";
 
 const normalizePaymentMethod = (value?: string): PaymentMethod => {
   const normalized = String(value || "").toLowerCase();

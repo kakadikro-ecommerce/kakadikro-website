@@ -5,7 +5,7 @@ import { Leaf, Award, Users, Heart } from "lucide-react";
 
 const WhoWeAre = () => {
   return (
-    <section className="w-full py-12 sm:py-16 bg-white text-[#003d4d]">
+    <section className="w-full bg-transparent py-12 text-[#003d4d] sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-16">
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center ">

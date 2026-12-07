@@ -5,8 +5,11 @@ import HeroSection from "@/components/ui/HeroSection";
 import TrackOrder from "@/components/trackOrder/trackOrder";
 import FAQSection from "@/components/ui/FaqSection";
 import { trackOrderFAQs } from "@/utils/constants";
+import { getProductTypeCatalog } from "@/lib/productTypeCatalog";
 
 export default function TrackOrderPageClient() {
+  const groceryCatalog = getProductTypeCatalog("CROSSLIFE");
+  const electronicsCatalog = getProductTypeCatalog("CROSSLINE");
   return (
     <main>
       <HeroSection
@@ -21,7 +24,26 @@ export default function TrackOrderPageClient() {
       <p className="text-lg text-gray-900 text-center mb-6">
         Fresh, authentic masalas crafted with love from Gujarat
       </p>
-      <ProductGrid limit={4} showViewAllButton />
+      <ProductGrid
+        badge="Cross Life — Foods & Spices"
+        title={groceryCatalog.listingTitle}
+        description={groceryCatalog.listingDescription}
+        fixedProductType="CROSSLIFE"
+        limit={8}
+        carousel
+        showViewAllButton
+        viewAllHref="/products?type=CROSSLIFE"
+      />
+      <ProductGrid
+        badge="Cross Line — Agri Equipment"
+        title={electronicsCatalog.listingTitle}
+        description={electronicsCatalog.listingDescription}
+        fixedProductType="CROSSLINE"
+        limit={8}
+        carousel
+        showViewAllButton
+        viewAllHref="/products?type=CROSSLINE"
+      />
       <FAQSection
         badge="Order Help"
         title="Order Tracking FAQs"

@@ -5,7 +5,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight, ImageOff, Play } from "lucide-react";
 
 import CatalogImage from "@/components/ui/CatalogImage";
-import { toCloudFrontMediaUrl } from "@/lib/image";
+import { DEFAULT_PRODUCT_FALLBACK } from "@/lib/image";
 import type { ProductImage, ProductVideo } from "@/types/product";
 
 interface ProductImageGalleryProps {
@@ -41,7 +41,7 @@ export default function ProductImageGallery({
   const galleryImages: GalleryItem[] = (images || [])
     .filter((image) => Boolean(image?.url))
     .map((image) => ({
-      url: toCloudFrontMediaUrl(image.url),
+      url: image.url,
       altText: image.altText,
       kind: isVideoUrl(image.url) ? "video" : "image",
     }));
@@ -51,7 +51,7 @@ export default function ProductImageGallery({
     const alreadyListed = galleryImages.some((item) => mediaPath(item.url) === videoPath);
     if (!alreadyListed) {
       galleryImages.push({
-        url: toCloudFrontMediaUrl(video.url),
+        url: video.url,
         altText: video.altText,
         kind: "video",
       });
@@ -147,7 +147,7 @@ export default function ProductImageGallery({
 
   if (!hasImages) {
     return (
-      <div className="overflow-hidden rounded-[28px] border border-orange-100 bg-white shadow-lg shadow-orange-100/50">
+      <div className="overflow-hidden rounded-[28px] border border-[#E2C9A8] bg-white shadow-lg shadow-orange-100/50">
         <div className="relative flex aspect-[4/3] flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_top,_rgba(251,191,36,0.38),_transparent_42%),linear-gradient(135deg,_#ffedd5,_#ffffff_40%,_#fef3c7)] px-6 text-center">
           <div className="relative z-10 flex flex-col items-center gap-3">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/80 text-orange-500 shadow-sm">
@@ -159,7 +159,7 @@ export default function ProductImageGallery({
             <div className="relative h-16 w-16 opacity-40">
               <CatalogImage
                 src={null}
-                fallback="/kde-logo.png"
+                fallback={DEFAULT_PRODUCT_FALLBACK}
                 alt={productName}
                 fill
                 sizes="64px"
@@ -211,7 +211,7 @@ export default function ProductImageGallery({
                   ) : (
                     <CatalogImage
                       src={image.url}
-                      fallback="/kde-logo.png"
+                      fallback={DEFAULT_PRODUCT_FALLBACK}
                       alt={image.altText || `${productName} — image ${index + 1}`}
                       fill
                       priority={index === 0}
@@ -231,7 +231,7 @@ export default function ProductImageGallery({
                 type="button"
                 onClick={scrollPrev}
                 aria-label="Previous image"
-                className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-orange-100 bg-white/90 text-slate-700 shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+                className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#E2C9A8] bg-white/90 text-slate-700 shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden />
               </button>
@@ -239,7 +239,7 @@ export default function ProductImageGallery({
                 type="button"
                 onClick={scrollNext}
                 aria-label="Next image"
-                className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-orange-100 bg-white/90 text-slate-700 shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+                className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#E2C9A8] bg-white/90 text-slate-700 shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden />
               </button>
@@ -290,7 +290,7 @@ export default function ProductImageGallery({
                 className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 bg-[linear-gradient(135deg,_#fff7ed,_#ffffff_50%,_#fef3c7)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 sm:h-[4.5rem] sm:w-[4.5rem] ${
                   isActive
                     ? "border-[#7A330F] shadow-sm"
-                    : "border-orange-100 opacity-80 hover:opacity-100"
+                    : "border-[#E2C9A8] opacity-80 hover:opacity-100"
                 }`}
               >
                 {image.kind === "video" ? (
@@ -312,7 +312,7 @@ export default function ProductImageGallery({
                 ) : (
                   <CatalogImage
                     src={image.url}
-                    fallback="/kde-logo.png"
+                    fallback={DEFAULT_PRODUCT_FALLBACK}
                     alt=""
                     fill
                     sizes="72px"

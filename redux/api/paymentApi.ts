@@ -1,8 +1,14 @@
 import axios from "@/lib/axios";
 import { getAccessToken } from "@/lib/auth";
-import { getCheckoutIdempotencyKey, getGuestOrderToken } from "@/lib/guestSession";
+import {
+  buildCheckoutCartFingerprint,
+  getCheckoutIdempotencyKey,
+  getGuestOrderToken,
+} from "@/lib/guestSession";
 import { mapOrder, type RawOrder } from "@/redux/api/orderApi";
 import type { Order } from "@/types/order";
+import type { CartItem } from "@/types/product";
+import { getVariantKey } from "@/lib/variantLabel";
 
 export type CreatePaymentOrderPayload = {
   orderId: string;
@@ -90,13 +96,23 @@ type RawVerifyPaymentResponse = {
   };
 };
 
-export const startMagicCheckout = async (): Promise<MagicCheckoutSession> => {
+export const startMagicCheckout = async (
+  cartItems: CartItem[] = []
+): Promise<MagicCheckoutSession> => {
+  const fingerprint = buildCheckoutCartFingerprint(
+    cartItems.map((item) => ({
+      productId: item.productId,
+      weight: getVariantKey(item.variant) || item.variant?.name || item.variant?.weight || "",
+      quantity: item.quantity,
+    }))
+  );
+
   const response = await axios.post<RawMagicCheckoutResponse>(
     "/user/payments/magic-checkout",
     {},
     {
       headers: {
-        "Idempotency-Key": getCheckoutIdempotencyKey(),
+        "Idempotency-Key": getCheckoutIdempotencyKey(fingerprint),
       },
     }
   );

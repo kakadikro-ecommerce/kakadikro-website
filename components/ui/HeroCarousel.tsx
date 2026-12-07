@@ -1,138 +1,47 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
+import HeroSection, { type HeroHotspot } from "@/components/ui/HeroSection";
+import { HOME_HERO_FALLBACK_IMAGES } from "@/redux/api/heroBannerApi";
 
-import {
-  getActiveHeroBanners,
-  HOME_HERO_FALLBACK_IMAGES,
-} from "@/redux/api/heroBannerApi";
-import { preloadImage } from "@/lib/preloadImage";
+const FALLBACK_IMAGE = HOME_HERO_FALLBACK_IMAGES[0];
 
-type Slide = {
-  id: string;
-  url: string;
-  alt: string;
-};
+/**
+ * Clickable areas aligned to the painted stone CTAs.
+ * Percentages measured from the red-marked guide art in /assets/02.png
+ * (same 2172×724 composition as the live home banner /assets/01.png).
+ */
+const HOME_STONE_HOTSPOTS: HeroHotspot[] = [
+  {
+    href: "/products?type=CROSSLINE",
+    label: "Shop Crossline — Agri Equipment",
+    left: "49.31%",
+    top: "70.44%",
+    width: "15.61%",
+    height: "13.54%",
+  },
+  {
+    href: "/products?type=CROSSLIFE",
+    label: "Shop Crosslife — Foods & Spices",
+    left: "68.23%",
+    top: "69.2%",
+    width: "15.19%",
+    height: "14.92%",
+  },
+];
 
-/** Same assets the CMS serves for HOME — paint instantly, avoid banner swap glitch. */
-const FALLBACK_SLIDES: Slide[] = HOME_HERO_FALLBACK_IMAGES.map((url, index) => ({
-  id: `fallback-home-${index + 1}`,
-  url,
-  alt: "Kaka Dikro",
-}));
-
-const AUTO_MS = 5000;
-
+/**
+ * Home hero: single banner only (no carousel / auto-rotate).
+ * Uses local /assets/01.png so stone CTAs stay pixel-aligned with hotspots
+ * measured from the marked guide /assets/02.png.
+ */
 export default function HeroCarousel() {
-  const [slides, setSlides] = useState<Slide[]>(FALLBACK_SLIDES);
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const load = async () => {
-      try {
-        const banners = await getActiveHeroBanners("HOME");
-        const candidates = banners
-          .filter((banner) => banner.image?.url)
-          .slice(0, 4)
-          .map((banner) => ({
-            id: banner.id,
-            url: banner.image!.url,
-            alt: banner.image?.altText || "Kaka Dikro",
-          }));
-
-        if (candidates.length === 0) {
-          return;
-        }
-
-        const ready: Slide[] = [];
-        for (const slide of candidates) {
-          try {
-            await preloadImage(slide.url);
-            ready.push(slide);
-          } catch {
-            // Skip broken remote slides so the hero never goes blank.
-          }
-        }
-
-        if (!cancelled && ready.length > 0) {
-          setSlides(ready);
-          setIndex(0);
-        }
-      } catch {
-        // Keep static fallback slide.
-      }
-    };
-
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (slides.length < 2) return undefined;
-
-    const timer = window.setInterval(() => {
-      setIndex((current) => (current + 1) % slides.length);
-    }, AUTO_MS);
-
-    return () => window.clearInterval(timer);
-  }, [slides.length]);
-
-  const active = slides[index] || slides[0];
-
   return (
-    <section className="relative w-full overflow-hidden bg-[#f3eee6]">
-      <div className="relative w-full" style={{ aspectRatio: "1920 / 654" }}>
-        {slides.map((slide, slideIndex) => (
-          <div
-            key={slide.id}
-            className={`absolute inset-0 transition-opacity duration-700 ${
-              slideIndex === index ? "opacity-100" : "pointer-events-none opacity-0"
-            }`}
-            aria-hidden={slideIndex !== index}
-          >
-            <Image
-              src={slide.url}
-              alt={slide.alt}
-              fill
-              priority={slideIndex === 0}
-              sizes="100vw"
-              unoptimized
-              className="object-cover object-center"
-              onError={() => {
-                setSlides((current) => {
-                  const next = current.filter((item) => item.id !== slide.id);
-                  return next.length > 0 ? next : FALLBACK_SLIDES;
-                });
-                setIndex(0);
-              }}
-            />
-          </div>
-        ))}
-      </div>
-
-      {slides.length > 1 ? (
-        <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-2">
-          {slides.map((slide, slideIndex) => (
-            <button
-              key={slide.id}
-              type="button"
-              aria-label={`Show slide ${slideIndex + 1}`}
-              aria-current={slideIndex === index}
-              onClick={() => setIndex(slideIndex)}
-              className={`h-2.5 w-2.5 rounded-full transition ${
-                slideIndex === index ? "bg-white" : "bg-white/50 hover:bg-white/80"
-              }`}
-            />
-          ))}
-        </div>
-      ) : null}
-
-      <span className="sr-only">{active?.alt}</span>
-    </section>
+    <HeroSection
+      image={FALLBACK_IMAGE}
+      alt="Kaka Dikro — Crossline and Crosslife"
+      fallbackImage={FALLBACK_IMAGE}
+      hotspots={HOME_STONE_HOTSPOTS}
+      aspectRatio="2172 / 724"
+    />
   );
 }

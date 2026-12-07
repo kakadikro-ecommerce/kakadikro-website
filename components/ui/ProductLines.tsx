@@ -30,13 +30,13 @@ const lines = [
 
 export default function ProductLines() {
   return (
-    <section className="w-full bg-[#fdfcf0] py-12 md:py-16">
+    <section className="w-full bg-transparent py-12 md:py-16">
       <div className="mx-auto max-w-7xl space-y-10 px-4 md:space-y-14 md:px-6">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-orange-700">
+          <span className="inline-flex rounded-full bg-[#F0DCC4]/55 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#7A330F]">
             Our Lines
           </span>
-          <h2 className="mt-4 text-2xl font-bold text-gray-900 md:text-4xl">
+          <h2 className="mt-4 text-2xl font-bold text-[#003D4D] md:text-4xl">
             Two lines, one shop
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-gray-600 md:text-base">

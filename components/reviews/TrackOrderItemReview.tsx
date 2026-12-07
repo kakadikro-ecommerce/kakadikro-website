@@ -97,7 +97,7 @@ export default function TrackOrderItemReview({ productId, delivered }: Props) {
 
   if (editingReview) {
     return (
-      <div className="mt-4 rounded-[28px] border border-orange-100 bg-gradient-to-br from-white to-orange-50/40 p-4 shadow-[0_18px_60px_rgba(0,61,77,0.08)] sm:p-5">
+      <div className="mt-4 rounded-[28px] border border-[#E2C9A8] bg-gradient-to-br from-white to-orange-50/40 p-4 shadow-[0_18px_60px_rgba(0,61,77,0.08)] sm:p-5">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-slate-900">Edit your review</p>

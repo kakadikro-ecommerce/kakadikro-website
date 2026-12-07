@@ -51,7 +51,7 @@ export default function ReviewList({ reviews, currentUserId, onEdit, onDelete, e
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="font-semibold text-slate-900">{reviewerName}</h4>
+                    <h4 className="font-semibold text-[#003D4D]">{reviewerName}</h4>
                     <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
                       Verified
                     </span>
@@ -73,7 +73,7 @@ export default function ReviewList({ reviews, currentUserId, onEdit, onDelete, e
                     <button
                       type="button"
                       onClick={() => onEdit(review)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-[#E2C9A8] hover:bg-[#F0DCC4]/55 hover:text-[#7A330F]"
                     >
                       <Edit3 className="h-4 w-4" />
                       Edit

@@ -36,7 +36,7 @@ const CATALOG: Record<ProductType, ProductTypeCatalog> = {
     label: "Cross Life",
     heroTitle: "Cross Life",
     heroImage: "/assets/productHero.webp",
-    listingTitle: "Everyday spices, packed for real kitchens",
+    listingTitle: "Everyday Spices, Packed for Real Kitchens",
     listingDescription:
       "Explore authentic masalas, whole spices, and daily cooking essentials.",
     relatedTitle: "More flavours from the same collection",

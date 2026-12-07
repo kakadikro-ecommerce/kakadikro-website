@@ -7,6 +7,7 @@ import { showAlert } from "@/components/ui/alert";
 import CatalogImage from "@/components/ui/CatalogImage";
 import { useAppDispatch } from "@/hooks/useAppDispatch";
 import { getApiErrorMessage } from "@/lib/apiError";
+import { DEFAULT_PRODUCT_FALLBACK } from "@/lib/image";
 import {
   formatStockLabel,
   getProductTypeCatalog,
@@ -180,11 +181,11 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
         onMouseLeave={() => setIsImageHovered(false)}
         onFocus={() => setIsImageHovered(true)}
         onBlur={() => setIsImageHovered(false)}
-        className="relative block aspect-[5/4] w-full overflow-hidden bg-[#f3f1ec] text-left"
+        className="relative block aspect-[5/4] w-full overflow-hidden bg-[#F0DCC4]/55 text-left"
       >
         <CatalogImage
           src={displayImageSrc}
-          fallback="/kde-logo.png"
+          fallback={DEFAULT_PRODUCT_FALLBACK}
           alt={product.images?.[0]?.altText || product.name}
           fill
           sizes="(max-width: 640px) 82vw, (max-width: 1024px) 45vw, (max-width: 1280px) 33vw, 25vw"

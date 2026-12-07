@@ -2,10 +2,24 @@
 
 :root {
   color-scheme: only light;
-  --background: #ffffff;
+  /*
+    Hero-banner sky / parchment theme (sampled from banner):
+    top sky #FDECD8 → mid #F7E6D2 / #F6E4CE → soft base #F3DFC6
+    with warm cloud wash and muted cool haze.
+  */
+  --background: #F7E6D2;
   --foreground: #171717;
   --brand-brown: #7A330F;
-  --brand-cream: #FFF9F5;
+  --brand-brown-dark: #5f2609;
+  --brand-green: #1f7a34;
+  --brand-green-dark: #17652b;
+  --brand-teal: #003d4d;
+  --brand-cream: #F7E6D2;
+  --brand-cream-deep: #F0DCC4;
+  --brand-sky-top: #FDECD8;
+  --brand-sky-mid: #F6E4CE;
+  /* Query string keeps LightningCSS from stripping the .webp extension. */
+  --page-bg-image: url("/assets/bg.webp?v=1");
   --font-serif-stack: 'Lato', sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -24,10 +38,23 @@ html {
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image: var(--page-bg-image);
+  background-repeat: repeat;
+  background-position: center top;
+  background-size: 900px auto;
   color: var(--foreground);
   font-family: 'Alan Sans', sans-serif;
   overflow-x: hidden;
+}
+
+/* Shared parchment fill so surfaces match the page texture (solid, not transparent). */
+.bg-page-texture {
+  background-color: var(--brand-sky-mid, #F6E4CE);
+  background-image: var(--page-bg-image);
+  background-repeat: repeat;
+  background-position: center top;
+  background-size: 900px auto;
 }
 
 /* Keep native controls on the light palette when the OS theme is dark. */
@@ -41,6 +68,15 @@ button {
 @layer base {
   :root {
     --font-serif-stack: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: #003D4D;
   }
 }
 
@@ -145,10 +181,87 @@ button {
     animation: chat-typing-dot 1s ease-in-out infinite;
   }
 
+  /* Home hero: painted stone logos — shine idle, button feel on hover only */
+  @keyframes hero-stone-shine {
+    0% {
+      transform: translateX(-140%) skewX(-18deg);
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.7;
+    }
+    38% {
+      transform: translateX(140%) skewX(-18deg);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(140%) skewX(-18deg);
+      opacity: 0;
+    }
+  }
+
+  .hero-stone-hotspot {
+    border-radius: 9999px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transform-origin: center center;
+    transition:
+      transform 180ms ease,
+      filter 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .hero-stone-hotspot__shine {
+    position: absolute;
+    inset: 12% 16%;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .hero-stone-hotspot__shine::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 46%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.55) 50%,
+      transparent 100%
+    );
+    animation: hero-stone-shine 3.2s ease-in-out infinite;
+  }
+
+  .hero-stone-hotspot:hover,
+  .hero-stone-hotspot:focus-visible {
+    z-index: 2;
+    transform: scale(1.04);
+    filter: brightness(1.08) saturate(1.06);
+    box-shadow:
+      0 8px 18px rgba(92, 48, 20, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      inset 0 0 18px rgba(255, 244, 220, 0.28);
+  }
+
+  .hero-stone-hotspot:active {
+    transform: scale(0.98);
+    filter: brightness(1.02);
+    box-shadow:
+      0 3px 8px rgba(92, 48, 20, 0.22),
+      inset 0 3px 10px rgba(92, 48, 20, 0.14);
+  }
+
+  .hero-stone-hotspot:focus-visible {
+    outline: 2px solid #003d4d;
+    outline-offset: 2px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .chat-launcher-wobble,
     .chat-teaser-in,
-    .chat-typing-dot {
+    .chat-typing-dot,
+    .hero-stone-hotspot__shine::before {
       animation: none;
     }
 

@@ -4,12 +4,24 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 
 import ChatPanel from "@/components/chat/ChatPanel";
-import { loadChatMessages, nextMessageNumber, saveChatMessages } from "@/lib/chat/chatStorage";
-import { greeting, quickReplies } from "@/lib/chat/knowledge";
+import {
+  loadChatLang,
+  loadChatMessages,
+  nextMessageNumber,
+  saveChatLang,
+  saveChatMessages,
+} from "@/lib/chat/chatStorage";
+import {
+  getAnswer,
+  languageLabels,
+  languagePrompt,
+  languageReplies,
+  locales,
+} from "@/lib/chat/knowledge";
 import { matchQuestion } from "@/lib/chat/matchQuestion";
-import type { ChatLink, ChatMessage } from "@/types/chat";
+import type { ChatLang, ChatLink, ChatMessage, QuickReply } from "@/types/chat";
 
-const openingMessage: ChatMessage = { id: "greeting", role: "bot", text: greeting };
+const openingMessage: ChatMessage = { id: "greeting", role: "bot", text: languagePrompt };
 const REPLY_DELAY_MS = 1300;
 const TEASER_RETURN_MS = 20000;
 const teaserLines = ["Hi there", "How can I help you today?"];
@@ -29,6 +41,7 @@ interface PanelFrame {
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([openingMessage]);
+  const [lang, setLang] = useState<ChatLang | null>(null);
   const [storageReady, setStorageReady] = useState(false);
   const [wobble, setWobble] = useState(false);
   const [panelFrame, setPanelFrame] = useState<PanelFrame | null>(null);
@@ -51,6 +64,7 @@ export default function ChatWidget() {
     const stored = loadChatMessages([openingMessage]);
     setMessages(stored);
     idRef.current = nextMessageNumber(stored);
+    setLang(loadChatLang());
     setStorageReady(true);
   }, []);
 
@@ -58,6 +72,11 @@ export default function ChatWidget() {
     if (!storageReady) return;
     saveChatMessages(messages);
   }, [messages, storageReady]);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    saveChatLang(lang);
+  }, [lang, storageReady]);
 
   useEffect(() => {
     if (open) {
@@ -201,17 +220,59 @@ export default function ChatWidget() {
     }, REPLY_DELAY_MS);
   };
 
+  const enqueueBotReply = (text: string, links?: ChatLink[]) => {
+    const botId = `bot-${idRef.current++}`;
+    pendingRef.current.push({ id: botId, text, links });
+    if (!replyingRef.current) playNextReply();
+  };
+
   const sendMessage = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
 
-    const answer = matchQuestion(trimmed);
     const userId = `user-${idRef.current++}`;
-    const botId = `bot-${idRef.current++}`;
-
     setMessages((current) => [...current, { id: userId, role: "user", text: trimmed }]);
-    pendingRef.current.push({ id: botId, text: answer.text, links: answer.links });
-    if (!replyingRef.current) playNextReply();
+
+    if (!lang) {
+      enqueueBotReply(locales.en.pickLanguageFirst);
+      return;
+    }
+
+    const answerId = matchQuestion(trimmed);
+    const answer = getAnswer(answerId, lang);
+    enqueueBotReply(answer.text, answer.links);
+  };
+
+  const selectLanguage = (nextLang: ChatLang) => {
+    const label = languageLabels[nextLang];
+    const userId = `user-${idRef.current++}`;
+    setLang(nextLang);
+    setMessages((current) => [...current, { id: userId, role: "user", text: label }]);
+    enqueueBotReply(locales[nextLang].languageSelected);
+  };
+
+  const changeLanguage = () => {
+    setLang(null);
+    enqueueBotReply(languagePrompt);
+  };
+
+  const handleQuickReply = (reply: QuickReply) => {
+    if (reply.kind === "language") {
+      selectLanguage(reply.lang);
+      return;
+    }
+    if (reply.kind === "action" && reply.action === "change-language") {
+      const userId = `user-${idRef.current++}`;
+      setMessages((current) => [
+        ...current,
+        { id: userId, role: "user", text: reply.label },
+      ]);
+      changeLanguage();
+      return;
+    }
+    if (reply.kind === "topic") {
+      sendMessage(reply.prompt);
+    }
   };
 
   const dismissTeaser = () => {
@@ -229,12 +290,15 @@ export default function ChatWidget() {
     setOpen(true);
   };
 
+  const activeReplies = lang ? locales[lang].quickReplies : languageReplies;
+  const askAnythingLabel = lang ? locales[lang].askAnything : "Ask us anything";
+
   return (
     <>
       {open ? (
         <div
           id="kaka-dikro-chat"
-          className="fixed z-[60] flex min-h-0 flex-col overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-xl left-3 right-3 bottom-[calc(16px+3.5rem+12px+env(safe-area-inset-bottom))] h-[calc(100dvh-6rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:left-auto sm:w-[380px] sm:right-[calc(16px+env(safe-area-inset-right))] sm:h-[min(560px,calc(100dvh-6rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]"
+          className="bg-page-texture fixed z-[60] flex min-h-0 flex-col overflow-hidden rounded-2xl border border-[#E2C9A8] shadow-xl left-3 right-3 bottom-[calc(16px+3.5rem+12px+env(safe-area-inset-bottom))] h-[calc(100dvh-6rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:left-auto sm:w-[380px] sm:right-[calc(16px+env(safe-area-inset-right))] sm:h-[min(560px,calc(100dvh-6rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]"
           style={
             panelFrame
               ? {
@@ -248,10 +312,13 @@ export default function ChatWidget() {
         >
           <ChatPanel
             messages={messages}
-            quickReplies={quickReplies}
+            quickReplies={activeReplies}
             typing={typing}
+            askAnythingLabel={askAnythingLabel}
+            inputEnabled={lang !== null}
             onClose={() => setOpen(false)}
             onSend={sendMessage}
+            onQuickReply={handleQuickReply}
           />
         </div>
       ) : null}
@@ -263,7 +330,7 @@ export default function ChatWidget() {
               type="button"
               onClick={dismissTeaser}
               aria-label="Close greeting"
-              className="absolute -top-2 -right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-orange-100 bg-white text-[#7A330F] shadow-md hover:bg-[#FFF9F5]"
+              className="absolute -top-2 -right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-[#E2C9A8] bg-white text-[#7A330F] shadow-md hover:bg-transparent"
             >
               <X size={14} aria-hidden="true" />
             </button>
@@ -272,7 +339,7 @@ export default function ChatWidget() {
                 key={line}
                 type="button"
                 onClick={openChat}
-                className="chat-teaser-in max-w-full rounded-2xl rounded-br-md border border-orange-100 bg-white px-3 py-2 text-left text-sm leading-snug text-[#7A330F] shadow-lg"
+                className="chat-teaser-in max-w-full rounded-2xl rounded-br-md border border-[#E2C9A8] bg-white px-3 py-2 text-left text-sm leading-snug text-[#7A330F] shadow-lg"
               >
                 {line}
               </button>
@@ -294,7 +361,7 @@ export default function ChatWidget() {
             <X size={26} aria-hidden="true" />
           ) : (
             <img
-              src="/assets/chatbot.webp"
+              src="/assets/chatbot.png"
               alt=""
               aria-hidden="true"
               className="h-full w-full object-cover"

@@ -45,10 +45,11 @@ export default function Loader({
       aria-live="polite"
       aria-label={label}
       className={[
-        "w-full bg-[#fff9f5]",
+        "w-full",
+        fullScreen ? "bg-page-texture" : "bg-transparent",
         centered ? "flex items-center justify-center" : "",
         fullScreen ? "fixed inset-0 z-[9999] min-h-screen min-w-full" : "min-h-[180px]",
-        overlay ? "backdrop-blur-sm" : "",
+        overlay && !fullScreen ? "backdrop-blur-sm" : "",
         className,
       ]
         .filter(Boolean)
@@ -58,11 +59,11 @@ export default function Loader({
         <div className="relative flex items-center justify-center">
           <div
             className={[
-              "rounded-full border-[#e8d5c7] border-t-[#7A330F] border-r-[#a64b20] animate-spin shadow-[0_0_0_10px_rgba(122,51,15,0.04)] sm:shadow-[0_0_0_14px_rgba(122,51,15,0.05)]",
+              "rounded-full border-[#e8d5c7] border-t-[#7A330F] border-r-[#a64b20] animate-spin shadow-[0_0_0_10px_rgba(74,93,35,0.06)] sm:shadow-[0_0_0_14px_rgba(122,51,15,0.05)]",
               currentSize.ring,
             ].join(" ")}
           />
-          <div className="absolute flex items-center justify-center rounded-full bg-[#fff9f5] p-2.5 shadow-sm sm:p-3">
+          <div className="absolute flex items-center justify-center rounded-full bg-transparent p-2.5 shadow-sm sm:p-3">
             <span className={["rounded-full bg-[#7A330F] animate-pulse", currentSize.dot].join(" ")} />
           </div>
         </div>

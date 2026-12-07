@@ -564,7 +564,7 @@ const TrackOrder = () => {
                   <div className="flex flex-col gap-4 rounded-2xl bg-[linear-gradient(135deg,#003d4d_0%,#0f6a6f_100%)] p-5 text-white sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-2">
                       <p className="text-sm text-white/70">Order summary</p>
-                      <h2 className="text-2xl font-semibold">
+                      <h2 className="text-2xl text-white font-semibold">
                         {getOrderDisplayId(activeOrder)}
                       </h2>
                       <p className="max-w-2xl text-sm text-white/80">

@@ -18,7 +18,7 @@ export default function CartSummary({
   const shippingText = totalItems > 0 ? "Shipping calculated at checkout" : "Add products to continue";
 
   return (
-    <div className="rounded-[28px] border border-orange-100 bg-white p-5 shadow-sm">
+    <div className="rounded-[28px] border border-[#E2C9A8] bg-white p-5 shadow-sm">
       <div className="space-y-3">
         <div className="flex items-center justify-between text-sm text-slate-600">
           <span>Items</span>

@@ -1,5 +1,7 @@
 export type ChatRole = "user" | "bot";
 
+export type ChatLang = "en" | "hi" | "gu";
+
 export interface ChatLink {
   href: string;
   label: string;
@@ -17,8 +19,7 @@ export interface ChatAnswer {
   links?: ChatLink[];
 }
 
-export interface QuickReply {
-  id: string;
-  label: string;
-  prompt: string;
-}
+export type QuickReply =
+  | { id: string; label: string; kind: "language"; lang: ChatLang }
+  | { id: string; label: string; kind: "topic"; prompt: string }
+  | { id: string; label: string; kind: "action"; action: "change-language" };

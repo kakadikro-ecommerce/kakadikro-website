@@ -32,11 +32,11 @@ export default function FAQSection({
 
         <div className="text-center mb-10">
           {badge && (
-            <span className="inline-flex rounded-full bg-orange-100 px-4 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-orange-700">
+            <span className="inline-flex rounded-full bg-[#F0DCC4]/55 px-4 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#7A330F]">
               {badge}
             </span>
           )}
-          <h2 className="mt-4 text-2xl md:text-4xl font-semibold text-slate-900">
+          <h2 className="mt-4 text-2xl md:text-4xl font-semibold text-[#003D4D]">
             {title}
           </h2>
           <p className="mt-2 text-sm md:text-base text-slate-600">
@@ -51,7 +51,7 @@ export default function FAQSection({
             return (
               <div
                 key={index}
-                className="rounded-2xl border border-orange-100 bg-white shadow-sm overflow-hidden"
+                className="rounded-2xl border border-[#E2C9A8] bg-white shadow-sm overflow-hidden"
               >
                 <button
                   onClick={() => toggleAccordion(index)}

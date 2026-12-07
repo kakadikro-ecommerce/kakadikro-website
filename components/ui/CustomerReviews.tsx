@@ -56,17 +56,17 @@ export default function CustomerReviews({
     <section className="py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex rounded-full border border-orange-200 bg-white/80 px-4 py-1 text-sm font-medium text-orange-700">
+          <span className="inline-flex rounded-full border border-[#E2C9A8] bg-white/80 px-4 py-1 text-sm font-medium text-[#7A330F]">
             {badge}
           </span>
-          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#003D4D] sm:text-4xl">
             {title}
           </h2>
           <p className="mt-3 text-base leading-7 text-slate-600">{description}</p>
         </div>
 
         <div className="mt-12 grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="overflow-hidden rounded-[2rem] border border-orange-100 bg-white/95 p-5 shadow-[0_22px_60px_rgba(0,61,77,0.08)] sm:p-6 lg:flex lg:flex-col lg:justify-center">
+          <div className="overflow-hidden rounded-[2rem] border border-[#E2C9A8] bg-white/95 p-5 shadow-[0_22px_60px_rgba(0,61,77,0.08)] sm:p-6 lg:flex lg:flex-col lg:justify-center">
             {loading ? (
               <div className="min-h-[260px] animate-pulse rounded-[1.5rem] bg-slate-100" />
             ) : showCarousel && list.length ? (
@@ -75,7 +75,7 @@ export default function CustomerReviews({
                   <div className="absolute right-6 top-6 rounded-full bg-white/80 p-3 text-orange-500">
                     <Quote className="h-5 w-5" />
                   </div>
-                  <div className="mx-auto flex h-32 w-32 items-center justify-center rounded-full bg-white text-4xl font-bold text-orange-600 shadow-sm">
+                  <div className="mx-auto flex h-32 w-32 items-center justify-center rounded-full bg-white text-4xl font-bold text-[#7A330F] shadow-sm">
                     {(typeof activeReview.user === "string" ? "CU" : activeReview.user?.name || "CU")
                       .split(" ")
                       .map((part) => part[0])
@@ -87,7 +87,7 @@ export default function CustomerReviews({
                     <p className="text-xl font-semibold text-slate-900">
                       {typeof activeReview.user === "string" ? "Verified Customer" : activeReview.user?.name || "Verified Customer"}
                     </p>
-                    <p className="mt-2 text-sm font-medium uppercase tracking-[0.24em] text-orange-600">
+                    <p className="mt-2 text-sm font-medium uppercase tracking-[0.24em] text-[#7A330F]">
                       Loved by shoppers
                     </p>
                   </div>
@@ -113,7 +113,7 @@ export default function CustomerReviews({
                         onClick={() => setCurrent(index)}
                         aria-label={`Go to review ${index + 1}`}
                         className={`h-2.5 rounded-full transition-all duration-300 ${
-                          index === current ? "w-10 bg-orange-500" : "w-2.5 bg-orange-200 hover:bg-orange-300"
+                          index === current ? "w-10 bg-[#F0DCC4]/550" : "w-2.5 bg-orange-200 hover:bg-orange-300"
                         }`}
                       />
                     ))}
@@ -130,7 +130,7 @@ export default function CustomerReviews({
                 onClick={() => list.length && setCurrent((prev) => (prev - 1 + list.length) % list.length)}
                 disabled={!list.length}
                 aria-label="Previous review"
-                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-orange-200 bg-white text-slate-700 transition hover:-translate-y-0.5 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#E2C9A8] bg-white text-slate-700 transition hover:-translate-y-0.5 hover:border-orange-300 hover:bg-[#F0DCC4]/55 hover:text-[#7A330F] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -139,7 +139,7 @@ export default function CustomerReviews({
                 onClick={() => list.length && setCurrent((prev) => (prev + 1) % list.length)}
                 disabled={!list.length}
                 aria-label="Next review"
-                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-orange-200 bg-white text-slate-700 transition hover:-translate-y-0.5 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#E2C9A8] bg-white text-slate-700 transition hover:-translate-y-0.5 hover:border-orange-300 hover:bg-[#F0DCC4]/55 hover:text-[#7A330F] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>

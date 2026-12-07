@@ -1,5 +1,4 @@
-import type { ChatAnswer } from "@/types/chat";
-import { answers, type AnswerId } from "@/lib/chat/knowledge";
+import type { AnswerId } from "@/lib/chat/knowledge";
 
 function normalize(input: string): string {
   return input
@@ -10,13 +9,9 @@ function normalize(input: string): string {
     .trim();
 }
 
-function answerFor(id: AnswerId): ChatAnswer {
-  return answers[id];
-}
-
-export function matchQuestion(input: string): ChatAnswer {
+export function matchQuestion(input: string): AnswerId {
   const text = normalize(input);
-  if (!text) return answerFor("fallback");
+  if (!text) return "fallback";
 
   if (
     /\b(phone|mobile|whatsapp|gst|gstin|privacy|terms|timings)\b/.test(text) ||
@@ -24,17 +19,17 @@ export function matchQuestion(input: string): ChatAnswer {
     /\b(contact|phone|mobile) number\b/.test(text) ||
     /\b(call|ring) (you|us)\b/.test(text)
   ) {
-    return answerFor("fallback");
+    return "fallback";
   }
 
-  if (/\b(return|refund|exchange)\b/.test(text)) return answerFor("refund");
-  if (/\bcancell?/.test(text)) return answerFor("cancel");
+  if (/\b(return|refund|exchange)\b/.test(text)) return "refund";
+  if (/\bcancell?/.test(text)) return "cancel";
 
   if (
     /\b(change|update|edit|modify|correct)\b.{0,40}\baddress\b/.test(text) ||
     /\baddress\b.{0,40}\b(change|update|edit|modify|wrong)\b/.test(text)
   ) {
-    return answerFor("address");
+    return "address";
   }
 
   if (
@@ -45,7 +40,7 @@ export function matchQuestion(input: string): ChatAnswer {
     /\b(ship|deliver)\w*.{0,40}\bhow much\b/.test(text) ||
     /\b(postage|free shipping)\b/.test(text)
   ) {
-    return answerFor("shippingCharge");
+    return "shippingCharge";
   }
 
   if (
@@ -59,33 +54,33 @@ export function matchQuestion(input: string): ChatAnswer {
     /\bexact date\b/.test(text) ||
     /\b(delivery|shipping)\b.{0,30}\b(take|takes|days)\b/.test(text)
   ) {
-    return answerFor("deliveryTime");
+    return "deliveryTime";
   }
 
   if (/\b(account|log ?in|sign ?in|sign ?up|register|registration)\b/.test(text)) {
-    return answerFor("account");
+    return "account";
   }
 
   if (/\b(payments?|pay|paying|upi|cards?|net ?banking|cod|cash on delivery)\b/.test(text)) {
-    return answerFor("payment");
+    return "payment";
   }
 
   if (
     /\b(deliver|delivery|ship|shipping)\b/.test(text) ||
     /\bacross india\b/.test(text)
   ) {
-    return answerFor("deliveryArea");
+    return "deliveryArea";
   }
 
   if (/\b(bulk|wholesale|wholesalers?|restaurants?|retailers?)\b/.test(text)) {
-    return answerFor("bulk");
+    return "bulk";
   }
 
   if (
     /\b(track|tracking|courier|dispatched|shipment)\b/.test(text) ||
     /\b(order status|order number|my order|where is my order)\b/.test(text)
   ) {
-    return answerFor("order");
+    return "order";
   }
 
   if (
@@ -93,18 +88,18 @@ export function matchQuestion(input: string): ChatAnswer {
     /\bhow (should|do|to) (i )?(store|keep)\b/.test(text) ||
     /\b(store|keep) (the |my |your )?(spices?|masalas?)\b/.test(text)
   ) {
-    return answerFor("storage");
+    return "storage";
   }
 
   if (
     /\b(natural|preservatives?|artificial|additives?)\b/.test(text) ||
     /\bsourced from\b/.test(text)
   ) {
-    return answerFor("natural");
+    return "natural";
   }
 
   if (/\b(prices?|costs?|how much|mrp|stocks?|in stock|out of stock)\b/.test(text)) {
-    return answerFor("price");
+    return "price";
   }
 
   if (
@@ -112,7 +107,7 @@ export function matchQuestion(input: string): ChatAnswer {
     /\bcross (life|line)\b/.test(text) ||
     /\bwhat do you (sell|have|offer)\b/.test(text)
   ) {
-    return answerFor("products");
+    return "products";
   }
 
   if (
@@ -120,20 +115,20 @@ export function matchQuestion(input: string): ChatAnswer {
     /\b(where are you|shop address|your address|office address)\b/.test(text) ||
     /\b(location|located)\b/.test(text)
   ) {
-    return answerFor("contact");
+    return "contact";
   }
 
   if (/^(thanks|thank you|thankyou)( a lot| so much)?$/.test(text)) {
-    return answerFor("thanks");
+    return "thanks";
   }
 
   if (/^(bye|goodbye|good bye|see you|see ya)$/.test(text)) {
-    return answerFor("bye");
+    return "bye";
   }
 
-  if (isGreeting(text)) return answerFor("greetingReply");
+  if (isGreeting(text)) return "greetingReply";
 
-  return answerFor("fallback");
+  return "fallback";
 }
 
 function isGreeting(text: string): boolean {

@@ -27,6 +27,7 @@ import {
   type ChangePasswordInput,
 } from "@/lib/validations/profile";
 import { showAlert } from "@/components/ui/alert";
+import FieldHint, { FIELD_HINTS } from "@/components/ui/FieldHint";
 import {
   getApiErrorMessage,
   mapApiDetailsToFields,
@@ -178,10 +179,10 @@ export default function ProfilePage() {
 
         <div className="bg-white rounded-2xl p-6 shadow-md border border-[#f1e5dc] flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900 mb-6">
+            <h2 className="text-lg font-semibold text-[#003D4D] mb-6">
               User Profile
             </h2>
-            <h2 className="text-sm font-semibold text-gray-900">
+            <h2 className="text-sm font-semibold text-[#003D4D]">
               {currentUser.name}
             </h2>
             <p className="text-sm text-gray-900">{currentUser.email}</p>
@@ -205,19 +206,22 @@ export default function ProfilePage() {
             onSubmit={handleProfile(onProfileSubmit)}
             className="bg-white rounded-2xl p-6 shadow-md border border-[#f1e5dc] space-y-4"
           >
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 className="text-lg font-semibold text-[#003D4D]">
               Update Profile
             </h2>
 
             <div>
-              <label className="text-sm text-gray-600">Name</label>
+              <label className="text-sm text-gray-600">
+                Name
+                <FieldHint hint={FIELD_HINTS.name} />
+              </label>
               <input
                 {...regProfile("name")}
                 placeholder="Enter your full name"
                 autoComplete="name"
                 className={`${inputClassName} ${profileErrors.name
                   ? "border-red-300 focus:border-red-400 focus:ring-red-100"
-                  : "border-orange-100"
+                  : "border-[#E2C9A8]"
                   }`}
               />
               {profileErrors.name && (
@@ -228,7 +232,10 @@ export default function ProfilePage() {
             </div>
 
             <div>
-              <label className="text-sm text-gray-600">Email</label>
+              <label className="text-sm text-gray-600">
+                Email
+                <FieldHint hint={FIELD_HINTS.email} />
+              </label>
               <input
                 value={currentUser.email}
                 disabled
@@ -255,12 +262,15 @@ export default function ProfilePage() {
             )}
             className="bg-white rounded-2xl p-6 shadow-md border border-[#f1e5dc] space-y-4"
           >
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 className="text-lg font-semibold text-[#003D4D]">
               Change Password
             </h2>
 
             <div>
-              <label className="text-sm text-gray-600">Current Password</label>
+              <label className="text-sm text-gray-600">
+                Current Password
+                <FieldHint hint="Enter the password you currently use to sign in." />
+              </label>
               <div className="relative mt-1">
                 <input
                   type={showCurrent ? "text" : "password"}
@@ -269,7 +279,7 @@ export default function ProfilePage() {
                   autoComplete="current-password"
                   className={`${inputClassName} pr-10 ${pwdErrors.currentPassword
                     ? "border-red-300 focus:border-red-400 focus:ring-red-100"
-                    : "border-orange-100"
+                    : "border-[#E2C9A8]"
                     }`}
                 />
                 <button
@@ -288,7 +298,10 @@ export default function ProfilePage() {
             </div>
 
             <div>
-              <label className="text-sm text-gray-600">New Password</label>
+              <label className="text-sm text-gray-600">
+                New Password
+                <FieldHint hint={FIELD_HINTS.password} />
+              </label>
               <div className="relative mt-1">
                 <input
                   type={showNew ? "text" : "password"}
@@ -297,7 +310,7 @@ export default function ProfilePage() {
                   autoComplete="new-password"
                   className={`${inputClassName} pr-10 ${pwdErrors.newPassword
                     ? "border-red-300 focus:border-red-400 focus:ring-red-100"
-                    : "border-orange-100"
+                    : "border-[#E2C9A8]"
                     }`}
                 />
                 <button
